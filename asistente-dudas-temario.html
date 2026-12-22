@@ -77,6 +77,11 @@
   .sources blockquote{margin:8px 0;padding:10px 14px;border-left:3px solid var(--teal);background:var(--panel);border-radius:0 8px 8px 0;font-size:.9rem;color:var(--muted)}
   .sources blockquote .src-head{display:block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--teal);margin-bottom:3px}
   .confidence{margin-top:10px;font-size:.8rem;color:var(--muted)}
+  .bot-banner{margin:14px 22px 0;padding:12px 16px;border-radius:12px;background:var(--amber-soft);border:1px solid var(--amber);color:var(--ink);font-size:.92rem}
+  .bot-banner strong{color:var(--amber)}
+  .bot-notice{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--amber-soft);border:1px solid var(--amber);font-size:.9rem}
+  .msg.refusal .bot-notice{background:var(--panel)}
+  .bot-notice strong{display:block;color:var(--amber);margin-bottom:2px}
   .course-switch{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
   .course-btn{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--navy);font-weight:600;font-size:.92rem}
   .course-btn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -146,6 +151,7 @@
     .card-head{padding:16px 16px 0}
     .chips{padding:12px 16px 0}
     .course-switch{padding:12px 16px 0}
+    .bot-banner{margin:12px 16px 0}
     .ask{padding:14px 16px 18px}
     .tutor-body{padding:16px}
     .below .card{padding:20px}
@@ -159,7 +165,7 @@
   <section class="intro">
     <div class="intro-main">
       <h1 id="page-title">Asistente de dudas: responde solo desde tu temario</h1>
-      <p id="page-subtitle">Ya lleva cargados los temarios de tus dos cursos de Classroom: <strong>«Muse AI para docentes de FP»</strong> (Temas 0 a 6) y <strong>«Montaje y mantenimiento de equipos microinformáticos»</strong> (semanas 1 a 4). Elige el curso encima del chat. El alumno pregunta y el asistente <strong>localiza la respuesta solo dentro de ese temario</strong>, citando el fragmento exacto. Si la duda no está en el temario, lo dice y no se inventa nada ni sale a internet.</p>
+      <p id="page-subtitle">Ya lleva cargados los temarios de tus dos cursos de Classroom: <strong>«Muse AI para docentes de FP»</strong> (Temas 0 a 6) y <strong>«Montaje y mantenimiento de equipos microinformáticos»</strong> (semanas 1 a 4). Elige el curso encima del chat. El alumno pregunta y el asistente <strong>localiza la respuesta solo dentro de ese temario</strong>, citando el fragmento exacto. Si la duda no está en el temario, lo dice y no se inventa nada ni sale a internet. <strong>Cada respuesta se presenta al alumno como respuesta automática de un bot, pendiente de que el tutor la verifique y le comunique si es correcta.</strong></p>
     </div>
     <div class="verdict" aria-label="Cómo encaja en Google Classroom">
       <div>
@@ -178,12 +184,13 @@
     <section class="card" aria-label="Chat de dudas">
       <div class="card-head">
         <h2 id="chat-title">Pregunta tu duda</h2>
-        <p id="chat-subtitle">Las respuestas salen únicamente del temario cargado. Cada respuesta cita su fragmento.</p>
+        <p id="chat-subtitle">Las respuestas salen únicamente del temario cargado y citan su fragmento. Son respuestas automáticas de un bot: tu tutor las verificará y te comunicará si son correctas.</p>
       </div>
       <div class="course-switch" role="group" aria-label="Elige el curso">
         <button class="course-btn" type="button" id="course-muse" aria-pressed="true">Muse AI para docentes de FP</button>
         <button class="course-btn" type="button" id="course-montaje" aria-pressed="false">Montaje y mantenimiento de ordenadores</button>
       </div>
+      <div class="bot-banner" role="note"><strong>Respuesta automática de un bot.</strong> Tu tutor verificará la respuesta y te comunicará si es correcta. No la des por definitiva hasta que te lo confirme.</div>
       <div class="chat-log" id="chat-log" aria-live="polite"></div>
       <div class="chips" id="chips" aria-label="Preguntas de ejemplo"></div>
       <form class="ask" id="ask-form">
@@ -228,7 +235,7 @@
         <li><strong>Carga tu temario</strong> en el panel del tutor y comprueba con varias preguntas que responde bien y que rechaza lo que no está en el temario.</li>
         <li><strong>Descarga la versión para alumnos</strong> (.html). Es un único archivo, sin cuentas ni claves.</li>
         <li>En tu clase de Classroom ve a <strong>Trabajo de clase → Crear → Material</strong>, titúlalo «Asistente de dudas del temario» y adjunta el archivo o pega el enlace si lo publicas en una web.</li>
-        <li>Avisa en el tablón: <strong>«Antes de preguntarme, prueba el asistente: responde solo con el temario. Si tu duda no está, escríbeme.»</strong></li>
+        <li>Avisa en el tablón: <strong>«Antes de preguntarme, prueba el bot asistente: responde solo con el temario. Ten en cuenta que es una respuesta automática: yo, tu tutor, la verificaré y te comunicaré si es correcta. Si tu duda no está en el temario, escríbeme.»</strong></li>
       </ol>
       <h2 style="margin-top:22px">Y en Moodle</h2>
       <p>Tampoco hace falta instalar ningún plugin: con la edición activada, <strong>Añadir una actividad o un recurso → URL</strong> si publicas el archivo en una web, o <strong>→ Archivo</strong> para subir el .html descargado. La opción de URL es la más fiable, porque algunos Moodle muestran los .html subidos como descarga en vez de abrirlos. Titúlalo igual: «Asistente de dudas del temario».</p>
@@ -238,7 +245,7 @@
       <div class="compare">
         <div>
           <h3>Esta versión: buscador inteligente del temario</h3>
-          <p>Localiza los fragmentos que responden a la pregunta y los muestra tal cual, con su cita. <strong>No redacta ni inventa</strong>, no cuesta dinero y no envía datos de los alumnos a ningún servicio. A cambio, las respuestas son literales, no explicaciones redactadas.</p>
+          <p>Localiza los fragmentos que responden a la pregunta y los muestra tal cual, con su cita. <strong>No redacta ni inventa</strong>, cada respuesta se marca como automática de un bot pendiente de verificación del tutor, no cuesta dinero y no envía datos de los alumnos a ningún servicio. A cambio, las respuestas son literales, no explicaciones redactadas.</p>
         </div>
         <div>
           <h3>Alternativa: IA generativa con tus documentos</h3>
@@ -502,10 +509,20 @@
     return m;
   }
   function botSay(text, cls){
-    var m = addMsg("Asistente del temario", "bot" + (cls ? " " + cls : ""));
+    var m = addMsg("Bot asistente · respuesta automática", "bot" + (cls ? " " + cls : ""));
     m.appendChild(el("p", null, text));
     log.scrollTop = log.scrollHeight;
     return m;
+  }
+  function addBotNotice(m){
+    var notice = el("div", "bot-notice");
+    notice.appendChild(el("strong", null, "Respuesta automática de un bot — pendiente de verificación"));
+    notice.appendChild(document.createTextNode(
+      "Tu tutor verificará esta respuesta y te comunicará si es correcta. No la des por definitiva hasta que te lo confirme."));
+    var firstP = m.querySelector("p");
+    if(firstP) m.insertBefore(notice, firstP); else m.appendChild(notice);
+    log.scrollTop = log.scrollHeight;
+    return notice;
   }
 
   function ask(question){
@@ -516,20 +533,21 @@
     log.scrollTop = log.scrollHeight;
 
     if(!chunks.length){
-      botSay("Todavía no hay ningún temario cargado. Pide a tu tutor que active el asistente con el temario del curso.", "refusal");
+      addBotNotice(botSay("Todavía no hay ningún temario cargado. Pide a tu tutor que active el asistente con el temario del curso.", "refusal"));
       return;
     }
     var found = search(question);
     var top = found && found.results[0];
     if(!top || top.score < 0.14 || found.coverage < 0.34){
-      botSay("Eso no aparece en el temario de «" + courseName + "», así que no puedo responderlo sin salirme del temario. Prueba a preguntarlo con las palabras del tema, o consúltalo directamente con tu tutor.", "refusal");
+      addBotNotice(botSay("Eso no aparece en el temario de «" + courseName + "», así que no puedo responderlo sin salirme del temario. Prueba a preguntarlo con las palabras del tema, o consúltalo directamente con tu tutor.", "refusal"));
       return;
     }
     var chosen = found.results.filter(function(r){
       return r.score >= Math.max(0.14, top.score * 0.5);
     }).slice(0,2);
 
-    var m = addMsg("Asistente del temario", "bot");
+    var m = addMsg("Bot asistente · respuesta automática", "bot");
+    addBotNotice(m);
     var seen = {};
     chosen.forEach(function(r){
       answerSentences(r.chunk, found.qTokens).forEach(function(s){
@@ -660,14 +678,14 @@
   if(window.__TEMARIO__){
     document.getElementById("page-title").textContent = "Asistente de dudas · " + window.__TEMARIO__.name;
     document.getElementById("page-subtitle").textContent =
-      "Pregunta cualquier duda del curso. Respondo únicamente con lo que pone en el temario, citando el fragmento exacto. Si tu duda no está en el temario, te lo diré para que se la preguntes a tu tutor.";
+      "Pregunta cualquier duda del curso. Soy un bot y respondo únicamente con lo que pone en el temario, citando el fragmento exacto. Mis respuestas son automáticas: tu tutor las verificará y te comunicará si son correctas, así que no las des por definitivas hasta que te lo confirme. Si tu duda no está en el temario, te lo diré para que se la preguntes a tu tutor.";
     activate(window.__TEMARIO__.name, window.__TEMARIO__.temario, false);
-    botSay("Hola. Soy el asistente de dudas de «" + courseName + "». Pregúntame y te responderé solo desde el temario.");
+    botSay("Hola. Soy el bot asistente de dudas de «" + courseName + "». Pregúntame y te responderé solo desde el temario. Ten en cuenta que mis respuestas son automáticas: tu tutor las verificará y te comunicará si son correctas.");
   } else {
     document.getElementById("course-name").value = EXAMPLE_NAME;
     document.getElementById("temario").value = EXAMPLE;
     activate(EXAMPLE_NAME, EXAMPLE, false);
-    botSay("Hola. Ya tengo cargados los temarios de tus dos cursos de Classroom. Ahora está activo «" + courseName + "»; cambia de curso con los botones de arriba. Respondo solo con lo que ponga en el temario elegido, citando el fragmento, y rechazo lo que no esté.");
+    botSay("Hola. Ya tengo cargados los temarios de tus dos cursos de Classroom. Ahora está activo «" + courseName + "»; cambia de curso con los botones de arriba. Respondo solo con lo que ponga en el temario elegido, citando el fragmento, y rechazo lo que no esté. Cada respuesta se indica al alumno como automática de un bot, pendiente de que el tutor la verifique y le comunique si es correcta.");
   }
 })();
 </script>
