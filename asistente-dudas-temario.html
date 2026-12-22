@@ -12,248 +12,69 @@
 <style>
   :root{
     --bg:#eef2f5; --panel:#ffffff; --panel-2:#f4f7f9; --ink:#16232e; --muted:#5a6b78;
-    --line:#d5dee5; --navy:#123a56; --navy-2:#0d2c42; --teal:#0e7c7b; --teal-soft:#e2f1f0;
-    --amber:#9a6206; --amber-soft:#fdf3df; --user:#123a56; --user-ink:#ffffff;
-    --shadow:0 10px 30px rgba(18,58,86,.10); --radius:16px;
+    --line:#d5dee5; --navy:#123a56; --teal:#0e7c7b; --amber:#9a6206; --amber-soft:#fdf3df;
+    --user:#123a56; --user-ink:#ffffff;
   }
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#0d151c; --panel:#15222d; --panel-2:#1a2a37; --ink:#e8eff4; --muted:#9db0bf;
-      --line:#2a3d4c; --navy:#7db8dd; --navy-2:#a8d2ec; --teal:#3fc1bd; --teal-soft:#123331;
-      --amber:#eec27a; --amber-soft:#33290f; --user:#1d5a86; --user-ink:#ffffff;
-      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --line:#2a3d4c; --navy:#7db8dd; --teal:#3fc1bd; --amber:#eec27a; --amber-soft:#33290f;
+      --user:#1d5a86; --user-ink:#ffffff;
     }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html,body{height:100%}
   body{
     margin:0; background:var(--bg); color:var(--ink);
     font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-    line-height:1.55; padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    line-height:1.55;
   }
-  button,input,textarea{font:inherit}
+  button,input{font:inherit}
   button{cursor:pointer}
-  button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{
-    outline:3px solid var(--teal); outline-offset:2px;
-  }
-  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
-
-  /* ---------- Intro ---------- */
-  .intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:22px;align-items:stretch;margin-bottom:22px}
-  .intro-main{background:var(--navy-2);color:#eef5fa;border-radius:var(--radius);padding:28px 30px;box-shadow:var(--shadow)}
-  @media (prefers-color-scheme: dark){.intro-main{background:#0a2438}}
-  .intro-main h1{margin:0 0 10px;font-size:clamp(1.55rem,3.4vw,2.15rem);line-height:1.18;font-weight:700;letter-spacing:-.01em}
-  .intro-main p{margin:0;color:#c4d8e6;max-width:56ch}
-  .intro-main strong{color:#fff}
-  .verdict{display:flex;flex-direction:column;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-  .verdict div{padding:16px 20px;flex:1}
-  .verdict div+div{border-top:1px solid var(--line)}
-  .verdict .tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-bottom:6px}
-  .tag.no{background:var(--amber-soft);color:var(--amber)}
-  .tag.si{background:var(--teal-soft);color:var(--teal)}
-  .verdict p{margin:0;font-size:.95rem;color:var(--muted)}
-  .verdict p strong{color:var(--ink)}
-
-  /* ---------- App grid ---------- */
-  .app{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
-  .intro>*,.app>*,.below>*{min-width:0}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;overflow-wrap:break-word}
-  .card-head{padding:18px 22px 0}
-  .card-head h2{margin:0;font-size:1.12rem;font-weight:700}
-  .card-head p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
-
-  /* Chat */
-  .chat-log{padding:18px 22px 6px;display:flex;flex-direction:column;gap:14px;max-height:560px;overflow-y:auto}
-  .msg{max-width:88%;padding:12px 16px;border-radius:14px;font-size:.98rem}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .app{max-width:820px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--panel)}
+  @media (min-width:861px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+  .top{padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+  .course-switch{display:flex;gap:8px}
+  .course-btn{flex:1;min-height:46px;padding:9px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--navy);font-weight:600;font-size:.92rem}
+  .course-btn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  @media (prefers-color-scheme: dark){.course-btn[aria-pressed="true"]{background:#1d5a86;border-color:#1d5a86}}
+  .chat-log{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+  .msg{max-width:88%;padding:12px 16px;border-radius:14px;font-size:1rem;overflow-wrap:break-word}
   .msg p{margin:0}
   .msg p+p{margin-top:8px}
   .msg.bot{background:var(--panel-2);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
   .msg.user{background:var(--user);color:var(--user-ink);border-bottom-right-radius:4px;align-self:flex-end}
-  .msg .who{display:block;font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;opacity:.75;margin-bottom:4px}
   .msg.refusal{border-color:var(--amber);background:var(--amber-soft)}
-  .cite{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;background:var(--teal-soft);color:var(--teal);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
-  .sources{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
-  .sources summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--navy);min-height:32px;display:flex;align-items:center}
-  .sources blockquote{margin:8px 0;padding:10px 14px;border-left:3px solid var(--teal);background:var(--panel);border-radius:0 8px 8px 0;font-size:.9rem;color:var(--muted)}
-  .sources blockquote .src-head{display:block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--teal);margin-bottom:3px}
-  .confidence{margin-top:10px;font-size:.8rem;color:var(--muted)}
-  .bot-banner{margin:14px 22px 0;padding:12px 16px;border-radius:12px;background:var(--amber-soft);border:1px solid var(--amber);color:var(--ink);font-size:.92rem}
-  .bot-banner strong{color:var(--amber)}
-  .bot-notice{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--amber-soft);border:1px solid var(--amber);font-size:.9rem}
-  .msg.refusal .bot-notice{background:var(--panel)}
-  .bot-notice strong{display:block;color:var(--amber);margin-bottom:2px}
-  .course-switch{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
-  .course-btn{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--navy);font-weight:600;font-size:.92rem}
-  .course-btn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
-  @media (prefers-color-scheme: dark){.course-btn[aria-pressed="true"]{background:#1d5a86;border-color:#1d5a86}}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 22px 0}
-  .chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--navy);font-size:.88rem;font-weight:500}
-  .chip:hover{border-color:var(--teal);color:var(--teal)}
-  .ask{display:flex;gap:10px;padding:14px 22px 22px}
-  .ask input{flex:1;min-width:0;min-height:48px;padding:10px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+  .msg .source{margin-top:10px;font-size:.82rem;color:var(--muted)}
+  .msg .bot-note{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:.85rem;color:var(--muted)}
+  .ask{display:flex;gap:10px;padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--line);background:var(--panel)}
+  .ask input{flex:1;min-width:0;min-height:52px;padding:10px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:1rem}
   .ask input::placeholder{color:var(--muted)}
-  .btn{min-height:48px;padding:10px 20px;border-radius:12px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font-weight:600}
+  .btn{min-height:52px;padding:10px 20px;border-radius:12px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font-weight:600}
   @media (prefers-color-scheme: dark){.btn{background:#1d5a86;border-color:#1d5a86}}
-  .btn:hover{filter:brightness(1.12)}
-  .btn.secondary{background:transparent;color:var(--navy);border-color:var(--line)}
-  .btn.secondary:hover{border-color:var(--teal);color:var(--teal);filter:none}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-
-  /* Tutor panel */
-  .tutor-body{padding:16px 22px 22px;display:flex;flex-direction:column;gap:14px}
-  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
-  .field .hint{font-weight:400;color:var(--muted);font-size:.85rem}
-  .field input[type="text"],.field textarea{
-    width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;
-    background:var(--panel);color:var(--ink);
-  }
-  .field textarea{min-height:170px;resize:vertical;font-size:.92rem;line-height:1.5}
-  .row{display:flex;gap:10px;flex-wrap:wrap}
-  .row .btn{flex:1;min-width:140px}
-  .file-input{
-    width:100%;min-height:48px;padding:10px 14px;
-    border:1.5px dashed var(--line);border-radius:12px;color:var(--navy);background:var(--panel);
-  }
-  .file-input:hover{border-color:var(--teal)}
-  .status{font-size:.9rem;padding:12px 14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
-  .status strong{color:var(--ink)}
-  .status.ok{background:var(--teal-soft);border-color:var(--teal);color:var(--ink)}
-  .note{font-size:.86rem;color:var(--muted);margin:0}
-
-  /* ---------- Below ---------- */
-  .below{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
-  .below .card{padding:22px 26px}
-  .below h2{margin:0 0 12px;font-size:1.12rem}
-  .steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
-  .steps li::marker{font-weight:700;color:var(--teal)}
-  .steps strong{color:var(--ink)}
-  .below p{color:var(--muted);margin:0 0 12px}
-  .below p strong{color:var(--ink)}
-  .compare{display:flex;flex-direction:column;gap:14px}
-  .compare div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel-2)}
-  .compare h3{margin:0 0 4px;font-size:.98rem}
-  .compare p{margin:0;font-size:.92rem}
-
-  html.student-only .tutor-card,
-  html.student-only .below,
-  html.student-only .verdict{display:none}
-  html.student-only .intro{grid-template-columns:1fr}
-  html.student-only .app{grid-template-columns:minmax(0,760px);justify-content:center}
-
-  @media (max-width:860px){
-    .wrap{padding:18px 14px 44px}
-    .intro,.app,.below{grid-template-columns:minmax(0,1fr)}
-    .chip{max-width:100%;white-space:normal;text-align:left}
-    .ask .btn{padding:10px 14px}
-    .intro-main{padding:22px}
+  .visually-hidden{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  @media (max-width:560px){
     .msg{max-width:94%}
-    .chat-log{max-height:480px;padding:16px 16px 4px}
-    .card-head{padding:16px 16px 0}
-    .chips{padding:12px 16px 0}
-    .course-switch{padding:12px 16px 0}
-    .bot-banner{margin:12px 16px 0}
-    .ask{padding:14px 16px 18px}
-    .tutor-body{padding:16px}
-    .below .card{padding:20px}
+    .course-btn{font-size:.85rem;padding:8px 8px}
+    .btn{padding:10px 14px}
   }
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <section class="intro">
-    <div class="intro-main">
-      <h1 id="page-title">Asistente de dudas: responde solo desde tu temario</h1>
-      <p id="page-subtitle">Ya lleva cargados los temarios de tus dos cursos de Classroom: <strong>«Muse AI para docentes de FP»</strong> (Temas 0 a 6) y <strong>«Montaje y mantenimiento de equipos microinformáticos»</strong> (semanas 1 a 4). Elige el curso encima del chat. El alumno pregunta y el asistente <strong>localiza la respuesta solo dentro de ese temario</strong>, citando el fragmento exacto. Si la duda no está en el temario, lo dice y no se inventa nada ni sale a internet. <strong>Cada respuesta se presenta al alumno como respuesta automática de un bot, pendiente de que el tutor la verifique y le comunique si es correcta.</strong></p>
+<div class="app">
+  <div class="top">
+    <div class="course-switch" role="group" aria-label="Elige el curso">
+      <button class="course-btn" type="button" id="course-muse" aria-pressed="true">Muse AI para docentes de FP</button>
+      <button class="course-btn" type="button" id="course-montaje" aria-pressed="false">Montaje de ordenadores</button>
     </div>
-    <div class="verdict" aria-label="Cómo encaja en Google Classroom">
-      <div>
-        <span class="tag no">Dentro de Classroom</span>
-        <p><strong>No se puede incrustar</strong> un chatbot propio en la clase. Classroom no lo permite.</p>
-      </div>
-      <div>
-        <span class="tag si">Enlazado desde Classroom</span>
-        <p><strong>Sí:</strong> se publica como material con enlace y el alumno lo abre en Chrome. Abajo tienes los pasos.</p>
-      </div>
-    </div>
-  </section>
-
-  <div class="app">
-    <!-- Chat del alumno -->
-    <section class="card" aria-label="Chat de dudas">
-      <div class="card-head">
-        <h2 id="chat-title">Pregunta tu duda</h2>
-        <p id="chat-subtitle">Las respuestas salen únicamente del temario cargado y citan su fragmento. Son respuestas automáticas de un bot: tu tutor las verificará y te comunicará si son correctas.</p>
-      </div>
-      <div class="course-switch" role="group" aria-label="Elige el curso">
-        <button class="course-btn" type="button" id="course-muse" aria-pressed="true">Muse AI para docentes de FP</button>
-        <button class="course-btn" type="button" id="course-montaje" aria-pressed="false">Montaje y mantenimiento de ordenadores</button>
-      </div>
-      <div class="bot-banner" role="note"><strong>Respuesta automática de un bot.</strong> Tu tutor verificará la respuesta y te comunicará si es correcta. No la des por definitiva hasta que te lo confirme.</div>
-      <div class="chat-log" id="chat-log" aria-live="polite"></div>
-      <div class="chips" id="chips" aria-label="Preguntas de ejemplo"></div>
-      <form class="ask" id="ask-form">
-        <label class="visually-hidden" for="question" style="position:absolute;left:-9999px">Tu pregunta sobre el temario</label>
-        <input id="question" type="text" autocomplete="off" placeholder="Escribe tu duda sobre el temario…">
-        <button class="btn" type="submit">Preguntar</button>
-      </form>
-    </section>
-
-    <!-- Panel del tutor -->
-    <section class="card tutor-card" aria-label="Panel del tutor">
-      <div class="card-head">
-        <h2>Panel del tutor</h2>
-        <p>Ya vienen cargados los temarios de tus dos cursos de Classroom. Elige el curso encima del chat; aquí puedes ver o sustituir el temario activo.</p>
-      </div>
-      <div class="tutor-body">
-        <div class="field">
-          <label for="course-name">Nombre del curso</label>
-          <input type="text" id="course-name" value="Muse AI para docentes de FP">
-        </div>
-        <div class="field">
-          <label for="temario">Temario <span class="hint">— pega el texto o sube un archivo .txt / .md. Separa los temas con títulos o líneas en blanco.</span></label>
-          <textarea id="temario" placeholder="Tema 1. …&#10;&#10;Texto del tema…"></textarea>
-        </div>
-        <div class="field">
-          <label for="file-input">O sube el temario en archivo .txt / .md</label>
-          <input class="file-input" type="file" id="file-input" accept=".txt,.md,text/plain">
-        </div>
-        <button class="btn secondary" type="button" id="load-example">Restaurar temario del curso elegido</button>
-        <button class="btn" type="button" id="index-btn">Activar asistente con este temario</button>
-        <div class="status" id="status" role="status">Cargando el temario del curso…</div>
-        <button class="btn secondary" type="button" id="download-btn" disabled>Descargar versión para alumnos (.html)</button>
-        <p class="note">La versión descargada lleva el temario ya incorporado y solo muestra el chat: es el archivo que enlazas o adjuntas en Classroom para que lo abran en Chrome. El temario que pegues aquí no se envía a ningún servidor; se procesa en este navegador.</p>
-      </div>
-    </section>
   </div>
-
-  <section class="below">
-    <div class="card">
-      <h2>Cómo ponerlo en Google Classroom</h2>
-      <ol class="steps">
-        <li><strong>Carga tu temario</strong> en el panel del tutor y comprueba con varias preguntas que responde bien y que rechaza lo que no está en el temario.</li>
-        <li><strong>Descarga la versión para alumnos</strong> (.html). Es un único archivo, sin cuentas ni claves.</li>
-        <li>En tu clase de Classroom ve a <strong>Trabajo de clase → Crear → Material</strong>, titúlalo «Asistente de dudas del temario» y adjunta el archivo o pega el enlace si lo publicas en una web.</li>
-        <li>Avisa en el tablón: <strong>«Antes de preguntarme, prueba el bot asistente: responde solo con el temario. Ten en cuenta que es una respuesta automática: yo, tu tutor, la verificaré y te comunicaré si es correcta. Si tu duda no está en el temario, escríbeme.»</strong></li>
-      </ol>
-      <h2 style="margin-top:22px">Y en Moodle</h2>
-      <p>Tampoco hace falta instalar ningún plugin: con la edición activada, <strong>Añadir una actividad o un recurso → URL</strong> si publicas el archivo en una web, o <strong>→ Archivo</strong> para subir el .html descargado. La opción de URL es la más fiable, porque algunos Moodle muestran los .html subidos como descarga en vez de abrirlos. Titúlalo igual: «Asistente de dudas del temario».</p>
-    </div>
-    <div class="card">
-      <h2>Qué tipo de «IA» es esta</h2>
-      <div class="compare">
-        <div>
-          <h3>Esta versión: buscador inteligente del temario</h3>
-          <p>Localiza los fragmentos que responden a la pregunta y los muestra tal cual, con su cita. <strong>No redacta ni inventa</strong>, cada respuesta se marca como automática de un bot pendiente de verificación del tutor, no cuesta dinero y no envía datos de los alumnos a ningún servicio. A cambio, las respuestas son literales, no explicaciones redactadas.</p>
-        </div>
-        <div>
-          <h3>Alternativa: IA generativa con tus documentos</h3>
-          <p>Un modelo tipo Gemini o ChatGPT alimentado con el temario redacta respuestas más naturales, pero puede salirse del temario, necesita cuenta o servicio de pago y hay que revisar la protección de datos de los alumnos. Si quieres, te preparo esa vía también.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div class="chat-log" id="chat-log" aria-live="polite" aria-label="Preguntas y respuestas"></div>
+  <form class="ask" id="ask-form">
+    <label class="visually-hidden" for="question">Tu pregunta sobre el temario</label>
+    <input id="question" type="text" autocomplete="off" placeholder="Escribe tu duda…" autofocus>
+    <button class="btn" type="submit">Preguntar</button>
+  </form>
 </div>
 
 <script id="main-script">
@@ -411,7 +232,8 @@
       // Título markdown o línea corta tipo "Tema 2. ..."
       var first = lines[0].replace(/^#+\s*/,"");
       var isHeading = /^#{1,6}\s/.test(lines[0]) ||
-        (/^(tema|unidad|módulo|modulo|capítulo|capitulo|apartado)\s+\d+/i.test(first) && first.length < 110);
+        (/^(tema|unidad|módulo|modulo|capítulo|capitulo|apartado|semana)\s+\d+/i.test(first) && first.length < 110) ||
+        (lines.length === 1 && first.length < 80 && !/[.!?]$/.test(first));
       var bodyLines = lines;
       if(isHeading){
         heading = first;
@@ -492,8 +314,6 @@
 
   /* ---------- Interfaz ---------- */
   var log = document.getElementById("chat-log");
-  var statusEl = document.getElementById("status");
-  var downloadBtn = document.getElementById("download-btn");
 
   function el(tag, cls, text){
     var n = document.createElement(tag);
@@ -503,26 +323,21 @@
   }
   function addMsg(who, cls){
     var m = el("div", "msg " + cls);
-    m.appendChild(el("span", "who", who));
+    m.setAttribute("aria-label", who);
     log.appendChild(m);
     log.scrollTop = log.scrollHeight;
     return m;
   }
   function botSay(text, cls){
-    var m = addMsg("Bot asistente · respuesta automática", "bot" + (cls ? " " + cls : ""));
+    var m = addMsg("Respuesta del bot", "bot" + (cls ? " " + cls : ""));
     m.appendChild(el("p", null, text));
     log.scrollTop = log.scrollHeight;
     return m;
   }
   function addBotNotice(m){
-    var notice = el("div", "bot-notice");
-    notice.appendChild(el("strong", null, "Respuesta automática de un bot — pendiente de verificación"));
-    notice.appendChild(document.createTextNode(
-      "Tu tutor verificará esta respuesta y te comunicará si es correcta. No la des por definitiva hasta que te lo confirme."));
-    var firstP = m.querySelector("p");
-    if(firstP) m.insertBefore(notice, firstP); else m.appendChild(notice);
+    m.appendChild(el("p", "bot-note",
+      "Respuesta automática de un bot. Tu tutor la verificará y te comunicará si es correcta."));
     log.scrollTop = log.scrollHeight;
-    return notice;
   }
 
   function ask(question){
@@ -533,45 +348,33 @@
     log.scrollTop = log.scrollHeight;
 
     if(!chunks.length){
-      addBotNotice(botSay("Todavía no hay ningún temario cargado. Pide a tu tutor que active el asistente con el temario del curso.", "refusal"));
+      addBotNotice(botSay("Todavía no hay temario cargado. Pregunta a tu tutor.", "refusal"));
       return;
     }
     var found = search(question);
     var top = found && found.results[0];
     if(!top || top.score < 0.14 || found.coverage < 0.34){
-      addBotNotice(botSay("Eso no aparece en el temario de «" + courseName + "», así que no puedo responderlo sin salirme del temario. Prueba a preguntarlo con las palabras del tema, o consúltalo directamente con tu tutor.", "refusal"));
+      addBotNotice(botSay("Eso no aparece en el temario de «" + courseName + "». Pregúntaselo a tu tutor.", "refusal"));
       return;
     }
     var chosen = found.results.filter(function(r){
       return r.score >= Math.max(0.14, top.score * 0.5);
     }).slice(0,2);
 
-    var m = addMsg("Bot asistente · respuesta automática", "bot");
-    addBotNotice(m);
+    var m = addMsg("Respuesta del bot", "bot");
     var seen = {};
     chosen.forEach(function(r){
-      answerSentences(r.chunk, found.qTokens).forEach(function(s){
-        if(seen[s]) return; seen[s] = 1;
-        var p = el("p", null, s);
-        p.appendChild(el("span", "cite", "Fragmento " + (r.index+1)));
-        m.appendChild(p);
+      answerSentences(r.chunk, found.qTokens).forEach(function(sentence){
+        if(seen[sentence]) return; seen[sentence] = 1;
+        m.appendChild(el("p", null, sentence));
       });
     });
-    var conf = el("p", "confidence",
-      "Coincidencia con el temario: " + (top.score >= 0.45 ? "alta" : top.score >= 0.28 ? "media" : "baja") +
-      ". Respuesta localizada literalmente en el temario, sin añadir información externa.");
-    m.appendChild(conf);
-
-    var details = el("details", "sources");
-    details.appendChild(el("summary", null, "Ver los fragmentos completos del temario"));
+    var headings = [];
     chosen.forEach(function(r){
-      var bq = el("blockquote");
-      bq.appendChild(el("span", "src-head", "Fragmento " + (r.index+1) + " · " + r.chunk.heading));
-      bq.appendChild(document.createTextNode(r.chunk.text));
-      details.appendChild(bq);
+      if(headings.indexOf(r.chunk.heading) === -1) headings.push(r.chunk.heading);
     });
-    m.appendChild(details);
-    log.scrollTop = log.scrollHeight;
+    m.appendChild(el("p", "source", "Del temario: " + headings.join(" · ")));
+    addBotNotice(m);
   }
 
   document.getElementById("ask-form").addEventListener("submit", function(ev){
@@ -582,111 +385,28 @@
     input.focus();
   });
 
-  var chipsBox = document.getElementById("chips");
-  function renderChips(list){
-    chipsBox.innerHTML = "";
-    list.forEach(function(q){
-      var b = el("button", "chip", q);
-      b.type = "button";
-      b.addEventListener("click", function(){ ask(q); });
-      chipsBox.appendChild(b);
-    });
-  }
-  renderChips(SUGGESTIONS);
 
   function loadCourse(key, announce){
     currentCourse = key;
     var c = COURSES[key];
     document.getElementById("course-muse").setAttribute("aria-pressed", key === "muse" ? "true" : "false");
     document.getElementById("course-montaje").setAttribute("aria-pressed", key === "montaje" ? "true" : "false");
-    document.getElementById("course-name").value = c.name;
-    document.getElementById("temario").value = c.temario;
-    renderChips(c.suggestions);
-    activate(c.name, c.temario, false);
-    if(announce) botSay("Curso cambiado a «" + c.name + "». A partir de ahora respondo solo con el temario de este curso, citando el fragmento.");
+    activate(c.name, c.temario);
+    if(announce) botSay("Curso: «" + c.name + "». Pregunta tu duda.");
   }
   document.getElementById("course-muse").addEventListener("click", function(){ loadCourse("muse", true); });
   document.getElementById("course-montaje").addEventListener("click", function(){ loadCourse("montaje", true); });
 
-  function activate(name, raw, announce){
+  function activate(name, raw){
     var n = buildIndex(raw);
     courseName = name || "el curso";
-    if(!n){
-      statusEl.className = "status";
-      statusEl.textContent = "No he encontrado texto aprovechable. Pega el temario completo y vuelve a intentarlo.";
-      downloadBtn.disabled = true;
-      return false;
-    }
-    var words = raw.split(/\s+/).filter(Boolean).length;
-    statusEl.className = "status ok";
-    statusEl.innerHTML = "";
-    statusEl.appendChild(el("strong", null, "Asistente activo: «" + courseName + "». "));
-    statusEl.appendChild(document.createTextNode(
-      n + " fragmentos indexados de unas " + words.toLocaleString("es-ES") + " palabras. Prueba una pregunta en el chat."));
-    downloadBtn.disabled = false;
-    document.getElementById("chat-title").textContent = "Pregunta tu duda · " + courseName;
-    if(announce) botSay("Temario de «" + courseName + "» cargado. Pregúntame cualquier duda y te responderé solo con lo que ponga en el temario, citando el fragmento.");
-    return true;
+    return n > 0;
   }
 
-  document.getElementById("load-example").addEventListener("click", function(){
-    loadCourse(currentCourse, true);
-  });
-  document.getElementById("index-btn").addEventListener("click", function(){
-    activate(document.getElementById("course-name").value.trim(),
-             document.getElementById("temario").value, true);
-  });
-  document.getElementById("file-input").addEventListener("change", function(ev){
-    var file = ev.target.files[0];
-    if(!file) return;
-    var reader = new FileReader();
-    reader.onload = function(){
-      document.getElementById("temario").value = String(reader.result || "");
-      activate(document.getElementById("course-name").value.trim(),
-               document.getElementById("temario").value, true);
-    };
-    reader.readAsText(file);
-  });
-
-  /* ---------- Versión descargable para alumnos ---------- */
-  downloadBtn.addEventListener("click", function(){
-    var raw = document.getElementById("temario").value;
-    var name = document.getElementById("course-name").value.trim() || "el curso";
-    var clone = document.documentElement.cloneNode(true);
-    clone.classList.add("student-only");
-    var cloneLog = clone.querySelector("#chat-log");
-    if(cloneLog) cloneLog.innerHTML = "";
-    var title = clone.querySelector("title");
-    if(title) title.textContent = "Asistente de dudas · " + name;
-    var payload = JSON.stringify({ name: name, temario: raw }).replace(/</g, "\\u003c");
-    var boot = document.createElement("script");
-    boot.textContent = "window.__TEMARIO__ = " + payload + ";";
-    var main = clone.querySelector("#main-script");
-    clone.querySelector("body").insertBefore(boot, main);
-    var html = "<!doctype html>\n" + clone.outerHTML;
-    var blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "asistente-dudas-alumnos.html";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
-    botSay("Versión para alumnos descargada con el temario de «" + name + "» ya incorporado. Adjúntala como material en Classroom o publícala y pega el enlace.");
-  });
 
   /* ---------- Arranque ---------- */
-  if(window.__TEMARIO__){
-    document.getElementById("page-title").textContent = "Asistente de dudas · " + window.__TEMARIO__.name;
-    document.getElementById("page-subtitle").textContent =
-      "Pregunta cualquier duda del curso. Soy un bot y respondo únicamente con lo que pone en el temario, citando el fragmento exacto. Mis respuestas son automáticas: tu tutor las verificará y te comunicará si son correctas, así que no las des por definitivas hasta que te lo confirme. Si tu duda no está en el temario, te lo diré para que se la preguntes a tu tutor.";
-    activate(window.__TEMARIO__.name, window.__TEMARIO__.temario, false);
-    botSay("Hola. Soy el bot asistente de dudas de «" + courseName + "». Pregúntame y te responderé solo desde el temario. Ten en cuenta que mis respuestas son automáticas: tu tutor las verificará y te comunicará si son correctas.");
-  } else {
-    document.getElementById("course-name").value = EXAMPLE_NAME;
-    document.getElementById("temario").value = EXAMPLE;
-    activate(EXAMPLE_NAME, EXAMPLE, false);
-    botSay("Hola. Ya tengo cargados los temarios de tus dos cursos de Classroom. Ahora está activo «" + courseName + "»; cambia de curso con los botones de arriba. Respondo solo con lo que ponga en el temario elegido, citando el fragmento, y rechazo lo que no esté. Cada respuesta se indica al alumno como automática de un bot, pendiente de que el tutor la verifique y le comunique si es correcta.");
-  }
+  loadCourse("muse", false);
+  botSay("Hola, soy el bot asistente de dudas. Elige tu curso arriba, escribe tu pregunta abajo y te respondo solo con lo que pone en el temario.");
 })();
 </script>
 </body>
