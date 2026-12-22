@@ -77,6 +77,10 @@
   .sources blockquote{margin:8px 0;padding:10px 14px;border-left:3px solid var(--teal);background:var(--panel);border-radius:0 8px 8px 0;font-size:.9rem;color:var(--muted)}
   .sources blockquote .src-head{display:block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--teal);margin-bottom:3px}
   .confidence{margin-top:10px;font-size:.8rem;color:var(--muted)}
+  .course-switch{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
+  .course-btn{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--navy);font-weight:600;font-size:.92rem}
+  .course-btn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  @media (prefers-color-scheme: dark){.course-btn[aria-pressed="true"]{background:#1d5a86;border-color:#1d5a86}}
   .chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 22px 0}
   .chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--navy);font-size:.88rem;font-weight:500}
   .chip:hover{border-color:var(--teal);color:var(--teal)}
@@ -141,6 +145,7 @@
     .chat-log{max-height:480px;padding:16px 16px 4px}
     .card-head{padding:16px 16px 0}
     .chips{padding:12px 16px 0}
+    .course-switch{padding:12px 16px 0}
     .ask{padding:14px 16px 18px}
     .tutor-body{padding:16px}
     .below .card{padding:20px}
@@ -154,7 +159,7 @@
   <section class="intro">
     <div class="intro-main">
       <h1 id="page-title">Asistente de dudas: responde solo desde tu temario</h1>
-      <p id="page-subtitle">Sí se puede, Luis. El alumno pregunta y el asistente <strong>localiza la respuesta dentro del temario que cargues</strong>, citando el fragmento exacto. Si la duda no está en el temario, lo dice y no se inventa nada.</p>
+      <p id="page-subtitle">Ya lleva cargados los temarios de tus dos cursos de Classroom: <strong>«Muse AI para docentes de FP»</strong> (Temas 0 a 6) y <strong>«Montaje y mantenimiento de equipos microinformáticos»</strong> (semanas 1 a 4). Elige el curso encima del chat. El alumno pregunta y el asistente <strong>localiza la respuesta solo dentro de ese temario</strong>, citando el fragmento exacto. Si la duda no está en el temario, lo dice y no se inventa nada ni sale a internet.</p>
     </div>
     <div class="verdict" aria-label="Cómo encaja en Google Classroom">
       <div>
@@ -175,6 +180,10 @@
         <h2 id="chat-title">Pregunta tu duda</h2>
         <p id="chat-subtitle">Las respuestas salen únicamente del temario cargado. Cada respuesta cita su fragmento.</p>
       </div>
+      <div class="course-switch" role="group" aria-label="Elige el curso">
+        <button class="course-btn" type="button" id="course-muse" aria-pressed="true">Muse AI para docentes de FP</button>
+        <button class="course-btn" type="button" id="course-montaje" aria-pressed="false">Montaje y mantenimiento de ordenadores</button>
+      </div>
       <div class="chat-log" id="chat-log" aria-live="polite"></div>
       <div class="chips" id="chips" aria-label="Preguntas de ejemplo"></div>
       <form class="ask" id="ask-form">
@@ -188,12 +197,12 @@
     <section class="card tutor-card" aria-label="Panel del tutor">
       <div class="card-head">
         <h2>Panel del tutor</h2>
-        <p>Carga aquí el temario del curso. Puedes probarlo ahora con el de ejemplo.</p>
+        <p>Ya vienen cargados los temarios de tus dos cursos de Classroom. Elige el curso encima del chat; aquí puedes ver o sustituir el temario activo.</p>
       </div>
       <div class="tutor-body">
         <div class="field">
           <label for="course-name">Nombre del curso</label>
-          <input type="text" id="course-name" value="Informática básica (ejemplo)">
+          <input type="text" id="course-name" value="Muse AI para docentes de FP">
         </div>
         <div class="field">
           <label for="temario">Temario <span class="hint">— pega el texto o sube un archivo .txt / .md. Separa los temas con títulos o líneas en blanco.</span></label>
@@ -203,9 +212,9 @@
           <label for="file-input">O sube el temario en archivo .txt / .md</label>
           <input class="file-input" type="file" id="file-input" accept=".txt,.md,text/plain">
         </div>
-        <button class="btn secondary" type="button" id="load-example">Cargar temario de ejemplo</button>
+        <button class="btn secondary" type="button" id="load-example">Restaurar temario del curso elegido</button>
         <button class="btn" type="button" id="index-btn">Activar asistente con este temario</button>
-        <div class="status" id="status" role="status">Todavía no hay temario activo. Carga el ejemplo o pega el tuyo y pulsa «Activar asistente».</div>
+        <div class="status" id="status" role="status">Cargando el temario del curso…</div>
         <button class="btn secondary" type="button" id="download-btn" disabled>Descargar versión para alumnos (.html)</button>
         <p class="note">La versión descargada lleva el temario ya incorporado y solo muestra el chat: es el archivo que enlazas o adjuntas en Classroom para que lo abran en Chrome. El temario que pegues aquí no se envía a ningún servidor; se procesa en este navegador.</p>
       </div>
@@ -244,37 +253,111 @@
 (function(){
   "use strict";
 
-  var EXAMPLE_NAME = "Informática básica (ejemplo)";
+  var EXAMPLE_NAME = "Muse AI para docentes de FP";
   var EXAMPLE = [
-    "Tema 1. El ordenador y sus componentes",
+    "Tema 0. Bienvenida: soy Luis, tu tutor",
     "",
-    "Un ordenador es una máquina electrónica que procesa información siguiendo las instrucciones de un programa. Está formado por el hardware, que son las partes físicas que se pueden tocar, y el software, que son los programas y los datos.",
+    "«Muse AI para docentes de FP» es un curso muy visual para docentes de grados A, B y C, de FP para el empleo, SEPE y Comunidad de Madrid. Aprendes a pedir, crear y organizar con Muse, paso a paso y sin tecnicismos, aunque no sepas informática. Soy Luis, tu tutor, y te acompaño en todo el recorrido. El curso tiene 7 temas, del 0 al 6: bienvenida, la barra izquierda, chat y voz, crear materiales, organizarte, seguridad y permisos, y práctica final. Cada tema se apoya en el anterior, así que sigue el orden del mapa del curso y marca cada tema como visto al terminarlo. Si te pierdes, vuelve siempre al mapa; y si no sabes por dónde empezar en Muse, toca «Chat».",
     "",
-    "La unidad central de proceso, llamada CPU o procesador, es el componente que ejecuta las instrucciones y realiza los cálculos. La memoria RAM guarda de forma temporal los datos y programas que se están usando; su contenido se pierde al apagar el equipo. El disco duro o unidad SSD almacena la información de forma permanente, aunque el ordenador esté apagado.",
+    "Muse no es un buscador: es tu agente personal de IA. No solo responde, hace tareas por ti con tu permiso: prepara materiales, busca información y organiza tu trabajo. Tú decides y él monta: tú fijas el tema, el grado (A, B o C) y el formato, Muse monta el material completo y visual, y tú lo revisas antes de compartirlo con tu grupo. Tú mandas: nada se envía en tu nombre sin tu aprobación exacta, y las contraseñas nunca se escriben en el chat, van en tarjetas seguras.",
     "",
-    "Tema 2. El sistema operativo",
+    "En tu curso de FP puedes pedir a Muse programaciones desde los resultados de aprendizaje, actividades y pruebas prácticas para tu certificado, guías del alumno, cuestionarios con retroalimentación, cronogramas y encuestas de satisfacción. Eso es lo que vas a aprender a pedir en este curso. El cuestionario inicial «¿Qué sabes de Muse?» no tiene nota: respondes y compruebas al momento, y cada respuesta trae su explicación. Si algo no te sale, no te pelees con la pantalla: escribe tu duda en el foro de presentación o en el chat de tutoría del Classroom y Luis te responde. Recuerda no compartir contraseñas ni datos personales del alumnado en ningún chat.",
     "",
-    "El sistema operativo es el programa principal del ordenador: gestiona el hardware, permite ejecutar las aplicaciones y ofrece la interfaz con la que trabaja el usuario. Sin sistema operativo el ordenador no puede arrancar ni ejecutar ningún programa.",
+    "Tema 1. La barra izquierda, paso a paso",
     "",
-    "Ejemplos de sistemas operativos son Windows, macOS y Linux en ordenadores, y Android e iOS en teléfonos móviles. El sistema operativo también se encarga de organizar los archivos en carpetas y de controlar los permisos de cada usuario.",
+    "La barra izquierda es tu mesa de trabajo y tu mapa para moverte por Muse sin perderte: tus chats, tus archivos y tus materiales están ahí. Sus opciones son Chat, Buscar, Feed, Ideas, Objetivos, Biblioteca, Espacios y Ajustes. En «Chat» conversas con Muse: escribes tu pregunta o tu encargo y te responde; es el punto de partida de todo, y si no sabes por dónde empezar, toca «Chat». «Buscar» sirve para encontrar una conversación o un texto que ya viste antes escribiendo una palabra, como «rúbrica» o «cronograma». «Feed» te muestra novedades e información elegida para ti, como un periódico personal: temas de tu especialidad, convocatorias y cosas que le pediste vigilar. «Ideas» te da sugerencias e inspiraciones para empezar, crear o aprender algo nuevo, útil cuando miras la pantalla en blanco y no sabes qué pedir.",
     "",
-    "Tema 3. Seguridad y contraseñas",
+    "En «Objetivos» marcas tus metas, por ejemplo montar tu curso en teleformación, y ves cómo avanzas paso a paso. En la «Biblioteca» guardas tus archivos, documentos y conversaciones importantes para volver a verlos: programaciones, guías y presentaciones. Los «Espacios» ordenan tus chats por temas o proyectos, como carpetas: un Espacio por curso o certificado. En «Ajustes» cambias la configuración: tu cuenta, el idioma, la apariencia, la privacidad y los conectores; ahí decides qué puede tocar Muse, y se ve a fondo en el Tema 5. El vídeo del curso explica las barras izquierda y derecha, y la infografía 1 muestra la barra izquierda opción a opción.",
     "",
-    "Una contraseña segura debe tener al menos doce caracteres y combinar letras mayúsculas y minúsculas, números y símbolos. No debe contener datos personales como el nombre o la fecha de nacimiento, y no se debe reutilizar la misma contraseña en varios servicios.",
+    "Tema 2. Hablar con Muse: chat y voz",
     "",
-    "La verificación en dos pasos añade una segunda comprobación al iniciar sesión, por ejemplo un código enviado al móvil. Aunque alguien consiga la contraseña, no podrá entrar sin ese segundo paso.",
+    "Pide como hablas: no necesitas saber informática, valen mensajes cortos o una nota de voz, como en WhatsApp. Por chat son 4 pasos: abre Muse desde tu ordenador, tableta o móvil; escribe de forma clara qué necesitas, para qué grado y de qué tema; envía y lee la respuesta, revisa, ajusta y pide cambios si lo necesitas; y copia o descarga para guardar, imprimir o compartir el material. Por voz, como con un colega: toca el micrófono para activar la opción de voz en la app, habla con naturalidad en español, escucha la respuesta y pide que repita o aclare si hace falta, y ajusta hablando: «Hazlo más corto», «Dame otro ejemplo», «Ahora para principiantes».",
     "",
-    "Tema 4. Copias de seguridad",
+    "La fórmula para pedir bien tiene cuatro piezas: contexto, tarea, formato y ajuste. El contexto es el grado, el tema y el tiempo, por ejemplo «Para un grupo de grado B, en una sesión de 2 horas, sobre montaje de equipos…»; sin contexto Muse adivina y con contexto acierta. La tarea es qué quieres crear, en una frase clara; una tarea por petición funciona mejor que cinco a la vez. El formato es lista, tabla, guion, presentación o guía paso a paso, diciendo también la extensión: «en una página», «10 preguntas», «6 diapositivas». El ajuste es el tono, el nivel y la duración: «lenguaje sencillo, muy visual, para principiantes»; y si el resultado no te gusta, pide el cambio: «hazlo más corto».",
     "",
-    "Una copia de seguridad es una duplicación de los archivos importantes guardada en otro lugar, para poder recuperarlos si el equipo se avería, se pierde o es atacado por un virus. Se recomienda la regla 3-2-1: tres copias, en dos soportes distintos y una de ellas fuera del lugar habitual.",
+    "Un ejemplo listo para copiar: «Prepárame una presentación para explicar redes a un grupo de grado B, muy visual, con un ejemplo de la vida real y una pregunta final de repaso». Otro ejemplo: «Resúmeme este documento en una página, con los puntos que tengo que explicar en clase y avísame cuando esté hecho». Consejos de oro: sé específico, porque cuanto más detalle, mejor respuesta; da contexto de grado, materia y tiempo disponible; pide cambios si no te gusta, diciendo cómo lo quieres mejorar; y revisa siempre, porque tú eres el docente y debes verificar y adaptar el contenido.",
     "",
-    "Conviene hacer copias de seguridad con regularidad y comprobar de vez en cuando que los archivos copiados se pueden abrir y restaurar correctamente."
+    "Tema 3. Crear materiales para el aula",
+    "",
+    "Puedes crear materiales listos para tu grupo: presentaciones, guías, cuestionarios, cronogramas y encuestas. Tú decides el tema y el nivel; Muse monta. En documentos: fichas, exámenes, guías del alumno y programaciones desde los resultados de aprendizaje de tu certificado. En presentaciones: diapositivas listas para proyectar, muy visuales y con notas para ti como docente. En imágenes y vídeos: ilustraciones, infografías y vídeos cortos de explicación para iniciar la clase o repasar en casa.",
+    "",
+    "El procedimiento es escribe, revisa y descarga: pide lo que necesitas con tus propias palabras, mira el resultado y pide cambios, y después guárdalo, imprímelo o proyéctalo en clase. El constructor de peticiones del curso te monta la petición completa rellenando el grado, el material (presentación, guía del alumno, cuestionario, actividad con rúbrica o programación) y el tema de tu especialidad. Ejemplos: «Crea una guía del alumno de 2 páginas sobre seguridad en el taller para grado B, con 4 ejercicios y una tabla de repaso»; «Haz una presentación de 8 diapositivas sobre el ciclo de vida de un equipo informático, títulos grandes, dibujos y notas para mí como docente»; «Crea una infografía muy visual que explique la barra izquierda de Muse a docentes principiantes, y un vídeo corto de 1 minuto que lo resuma». Revisa siempre el resultado antes de compartirlo con tu grupo: datos, fechas, enlaces y nivel. Muse monta; el criterio docente es tuyo. Menos tiempo preparando, más tiempo enseñando.",
+    "",
+    "Tema 4. Organizarte con Muse",
+    "",
+    "Organizarte con Muse es tener tu semana bajo control: correo vigilado, calendario con tus sesiones y avisos antes de que un solapamiento sea un problema. Con los objetivos defines qué quieres lograr y Muse lo divide en pasos: preparar tu certificado, montar tu curso en teleformación o buscar ofertas de docente. Pídelo así: «Quiero montar mi curso en Moodle este mes. Divídelo en pasos semanales y avísame de cada avance». La biblioteca de archivos guarda programaciones, guías y presentaciones en un solo lugar, con nombres claros y fechas, para encontrarlos en segundos: «Guarda esta guía en mi biblioteca como Guía grado B – montaje y recuérdame dónde está cuando te la pida».",
+    "",
+    "Los Espacios separan tu trabajo por curso o proyecto, como carpetas: un Espacio por certificado y otro para tu búsqueda de empleo docente. Pídelo así: «Créame un Espacio para mi curso de grado B con el cronograma, los materiales y las fechas de entrega». Con el correo y el calendario puedes pedir un resumen diario de tu correo, tus sesiones en el calendario y aviso de plazos y solapamientos entre cursos: «Cada mañana a las 8:30, resúmeme el correo importante y dime si alguna sesión se solapa con otra». La ruta recomendada es: define objetivos, sube archivos, crea espacios, ajusta y conecta, y a trabajar. Crea pocos espacios al inicio y ve creciendo: menos es más.",
+    "",
+    "Tema 5. Seguridad, permisos y aprobaciones",
+    "",
+    "Tú mandas: en este tema ves qué puede hacer Muse sin preguntar, qué no, y cómo proteger los datos de tu alumnado. Las 4 reglas de oro son: aprobación exacta, porque nada se envía en tu nombre sin que veas la acción exacta y des tu sí; contraseñas solo en tarjetas seguras, nunca las escribas en el chat, ni a Muse ni a nadie; datos del alumnado fuera, quita nombres y datos personales antes de publicar material o pegarlo en un chat; y tú fijas los límites, decides qué puede hacer Muse sin preguntar y qué no, y puedes cambiarlo cuando quieras.",
+    "",
+    "Antes de conectar una cuenta, como el correo, el calendario o Drive, pregúntate para qué la necesita: conecta solo lo que vayas a usar y revisa los permisos de vez en cuando. Si te llega una tarjeta pidiendo aprobar el envío de un correo a tu grupo pero el texto no es el que pediste, no apruebes: pide el texto correcto y Muse lo prepara de nuevo. Si apruebas sin leer, el correo sale con ese texto en tu nombre; la tarjeta de aprobación existe justo para leer siempre la acción exacta antes de dar tu sí. Nada sale de tus manos sin tu sí informado.",
+    "",
+    "Tema 6. Práctica final y cierre",
+    "",
+    "La práctica final vale 10 puntos: elige una unidad de tu especialidad y pide a Muse un material completo para tu grupo, presentación, guía o cuestionario. Entregas el material y una nota breve con qué pediste, qué te dio y qué corregirías. La rúbrica de 10 puntos reparte: material completo y útil, 4 puntos, listo para tu grupo y al nivel de tu grado; petición bien construida, 2 puntos, con contexto, tarea, formato y ajuste como en el Tema 2; nota de entrega, 2 puntos, qué pediste, qué te dio y qué corregirías, con honestidad; y revisión docente, 2 puntos, datos verificados, sin datos personales del alumnado y adaptado a tu especialidad. Se entrega en el Classroom, en la tarea práctica del Tema 6.",
+    "",
+    "La nota de entrega tiene tres apartados: qué pedí a Muse, qué me dio y qué corregiría. La encuesta de satisfacción es anónima en el Classroom e incluye la valoración de tu tutor Luis, si el curso te ha resultado visual y fácil de seguir, qué tema te ha servido más y un comentario para Luis. Al terminar el curso ya sabes pedir, crear y organizar con Muse.",
+    "",
+    "Materiales del curso",
+    "",
+    "Los materiales del curso son los dos PowerPoints del Classroom, las 4 infografías y los accesos al curso en Classroom y en Moodle. «Muse para docentes» es la presentación del curso, de 15 diapositivas, para proyectar en clase o repasar en casa. El «Manual: crear un curso de Moodle con Muse» es un manual paso a paso de 16 diapositivas con un curso de teleformación como ejemplo. Las 4 infografías son: barra izquierda; hablar con Muse, con chat, voz, ejemplos y consejos de oro; crear materiales; y organización, con objetivos, archivos, espacios y ajustes.",
+    "",
+    "El curso en Google Classroom tiene foros, tarea práctica y encuesta de satisfacción, con Luis como tutor. El curso gemelo en Moodle se llama «Muse AI para docentes de FP: grados A, B y C» y tiene los mismos Temas 0 a 6. Los vídeos cortos del curso son de terceros en YouTube: los marcados «Sobre Muse de Meta» hablan de Muse y los marcados «Complemento docente» son ideas de IA para docentes de otros autores, útiles para el tema pero no son de Muse."
   ].join("\n");
 
+  var MONTAJE_NAME = "Montaje y mantenimiento de equipos microinformáticos";
+  var MONTAJE = [
+    "Bienvenida y orientación",
+    "",
+    "«Montaje y mantenimiento de equipos microinformáticos» es un curso en teleformación en Google Classroom, del 14 de diciembre de 2026 al 8 de enero de 2027, de 4 semanas, con tutoría, foros y videoconferencia de repaso. Es de nivel inicial, pensado para personas sin conocimientos previos de montaje, y tu tutor es Luis Romero Rodríguez. Durante cuatro semanas aprendes qué hay dentro de un ordenador, cómo se monta con seguridad, cómo se instala un sistema operativo y cómo se hace el mantenimiento básico y el diagnóstico de averías más frecuentes. El curso avanza paso a paso, sin dar nada por sabido: cada semana tiene sus materiales en Classroom en el orden en el que debes trabajarlos. Si te surge una duda, pregunta en el foro de dudas o en la tutoría; preguntar también forma parte del aprendizaje.",
+    "",
+    "Al terminar el curso serás capaz de identificar los componentes principales de un equipo microinformático y explicar para qué sirve cada uno; comprobar la compatibilidad básica entre placa base, procesador, memoria, almacenamiento y fuente de alimentación; montar un ordenador siguiendo un orden seguro y sin forzar ninguna pieza; instalar un sistema operativo, en el curso se trabaja con Ubuntu, y dejar el equipo listo para usar; aplicar rutinas de mantenimiento preventivo como limpieza, revisión de conexiones y actualización; y diagnosticar las averías más habituales siguiendo un método ordenado, de lo más simple a lo más complejo.",
+    "",
+    "Qué necesitas: un ordenador con conexión a internet para entrar en Google Classroom, descargar los materiales y participar en la videoconferencia; una cuenta de Google para acceder a la clase; y un cuaderno o archivo de notas para apuntar dudas, pasos y comprobaciones. Para la práctica de montaje, si dispones de un equipo para practicar, necesitas destornillador de estrella, una superficie amplia y despejada y, si es posible, una pulsera antiestática. Si no tienes equipo propio, sigue la práctica con la documentación y las fotos o esquemas que se piden en la tarea. Importante: antes de abrir cualquier equipo, desconéctalo de la corriente, y lee la documentación de montaje seguro de la semana 2 antes de tocar ningún componente.",
+    "",
+    "En la pestaña «Trabajo de clase» de Classroom está todo el curso ordenado por temas, de arriba abajo: bienvenida y orientación, con la guía del alumno, los mensajes del tutor, las normas de participación y los foros; semana 1, componentes del equipo; semana 2, montaje del ordenador; semana 3, instalación del sistema operativo, con la documentación de Ubuntu y la tarea práctica; semana 4, mantenimiento y diagnóstico, con la videoconferencia de repaso; y evaluación, con el cuestionario final y, en último lugar, la encuesta de satisfacción. En la pestaña «Novedades» ves los avisos del tutor, y Classroom envía notificaciones por correo de las entregas y los mensajes nuevos. Cuando una actividad tenga fecha de entrega, aparecerá junto a su título: entrégala desde la propia actividad adjuntando el archivo pedido y comprueba que queda marcada como entregada. Tus notas se ven en Classroom, en la pestaña de calificaciones, a medida que el tutor corrige las actividades.",
+    "",
+    "Calendario y fechas clave",
+    "",
+    "El curso no se detiene por Navidad, pero hace pausa los días festivos 25 de diciembre, 1 de enero y 6 de enero. Las fechas clave son: lunes 14 de diciembre de 2026, inicio del curso y bienvenida; miércoles 23 de diciembre de 2026, tutoría de resolución de dudas; miércoles 30 de diciembre de 2026 a las 23:59, entrega de la tarea práctica; jueves 7 de enero de 2027, videoconferencia de repaso; y viernes 8 de enero de 2027 a las 23:59, cuestionario final y encuesta de satisfacción, con la encuesta en último lugar. No dejes la tarea práctica para el día 30: empieza a prepararla en la semana 3, cuando trabajes la instalación de Ubuntu, y tendrás margen si algo no sale a la primera. Puedes hacer el curso a tu ritmo porque los materiales están en Classroom, pero respeta las fechas de entrega y aprovecha la tutoría y la videoconferencia en directo.",
+    "",
+    "Semana 1. Componentes del equipo",
+    "",
+    "En la semana 1 conoces la placa base, el procesador, la memoria RAM, el almacenamiento (disco duro y SSD), la fuente de alimentación, la caja y los periféricos. El objetivo es que, al ver un equipo abierto, sepas nombrar cada pieza y decir qué hace. El procesador o CPU es el componente que ejecuta las instrucciones de los programas. La memoria RAM es la memoria de trabajo temporal, volátil: pierde su contenido al apagar el equipo, mientras que el almacenamiento permanente está en el disco duro o SSD. La fuente de alimentación suministra la energía al equipo. La BIOS o UEFI es el firmware de arranque, el programa básico que inicializa el hardware al encender el equipo. Un periférico de entrada introduce datos, como el teclado o el ratón, y uno de salida muestra resultados, como el monitor o la impresora. En el foro temático de la semana 1 cuentas qué equipo tienes en casa o cuál te gustaría montar, y qué componente elegirías para mejorar un equipo lento y por qué.",
+    "",
+    "Semana 2. Montaje del ordenador",
+    "",
+    "En la semana 2 aprendes el orden de montaje y las normas de seguridad: preparar el puesto de trabajo, proteger los componentes de la electricidad estática, colocar procesador y disipador, memoria, placa en la caja, fuente, almacenamiento y cableado. Lee primero la documentación de montaje seguro de esta semana y sigue la lista de comprobación. Antes de manipular componentes internos, la medida de seguridad prioritaria es desconectar la alimentación y usar pulsera antiestática, porque la descarga electrostática puede dañar los componentes.",
+    "",
+    "Reglas de oro de seguridad en el montaje: desconecta siempre el equipo de la corriente antes de abrirlo y espera unos segundos. Descarga la electricidad estática tocando una parte metálica de la caja o usando pulsera antiestática. No fuerces ninguna pieza: si algo no encaja, revisa la orientación y el modelo antes de apretar. Trabaja con orden: tornillos en un recipiente, cables identificados y fotos del antes si desmontas. Nunca abras la fuente de alimentación, porque puede conservar carga peligrosa aunque esté desenchufada. Al terminar, revisa que no queda ninguna herramienta ni tornillo suelto dentro de la caja antes de encender.",
+    "",
+    "Semana 3. Instalación del sistema operativo",
+    "",
+    "En la semana 3, con el equipo montado, toca darle vida: configuración básica de arranque e instalación de Ubuntu paso a paso, con su documentación en Classroom. En esta semana está también la tarea práctica, que debes entregar antes del miércoles 30 de diciembre a las 23:59. La tarea práctica consiste en documentar el proceso de instalación trabajado en la semana 3, siguiendo las instrucciones de la propia actividad de Classroom, después de la documentación de Ubuntu, y entregarla adjuntando el archivo pedido. Lee las instrucciones completas antes de empezar y prepara todo el material; explica cada paso con tus palabras y acompáñalo de fotos o capturas si se piden; revisa el archivo antes de entregarlo, que se abra bien y sea la versión definitiva; y comprueba en Classroom que la entrega queda registrada como entregada. Si te retrasas en la tarea práctica, avisa al tutor cuanto antes por el canal privado: entregar tarde puede afectar a la nota, así que es mejor pedir ayuda antes de que venza el plazo.",
+    "",
+    "Semana 4. Mantenimiento y diagnóstico",
+    "",
+    "En la semana 4 ves cómo mantener el equipo en buen estado, con limpieza, temperaturas, actualizaciones y copias de seguridad, y cómo diagnosticar averías frecuentes: el equipo no enciende, no da imagen, se apaga solo o va lento. El diagnóstico sigue un método ordenado, de lo más simple a lo más complejo. Por ejemplo, si un equipo no enciende y no emite pitidos, el primer paso razonable es comprobar alimentación, cables y fuente, empezando por lo más básico y probable, el suministro eléctrico y las conexiones, antes de sustituir componentes. La semana se cierra con la videoconferencia de repaso del jueves 7 de enero, donde se resuelven las dudas antes del cuestionario final, y con el foro temático de casos prácticos de averías.",
+    "",
+    "Comunicación, evaluación y cierre",
+    "",
+    "Para comunicarte tienes el foro de avisos y presentación, para presentarte al grupo al comenzar; el foro de dudas, para preguntas sobre los contenidos, mirando antes si tu duda ya está resuelta; los foros temáticos, para debatir los temas de cada semana, y tu participación cuenta en la evaluación; y la tutoría y la videoconferencia en directo, cuyo enlace y hora se anuncian en Classroom. Normas básicas: trata a todo el mundo con respeto, escribe con claridad, no compartas datos personales de otras personas y cita las fuentes cuando copies información de internet. Si tu duda es personal, como una entrega o una nota, escríbela en privado al tutor en lugar de en el foro.",
+    "",
+    "La evaluación se reparte así: la tarea práctica, con entrega el 30 de diciembre a las 23:59, vale el 40 por ciento de la nota; el cuestionario final, el 8 de enero a las 23:59, vale el 40 por ciento; y la participación en foros y actividades vale el 20 por ciento. El cuestionario final tiene 6 preguntas con retroalimentación y se realiza el viernes 8 de enero de 2027, antes de las 23:59. Después del cuestionario está la encuesta de satisfacción, la última actividad del curso: tu opinión ayuda a mejorarlo, así que no te la saltes."
+  ].join("\n");
+  var COURSES = {
+    muse: { name: EXAMPLE_NAME, temario: EXAMPLE, suggestions: ["¿Qué es Muse?","¿Para qué sirve la barra izquierda?","¿Cuál es la fórmula para pedir bien?","¿Cómo se puntúa la práctica final?","¿Cuál es la capital de Francia?"] },
+    montaje: { name: MONTAJE_NAME, temario: MONTAJE, suggestions: ["¿Qué componentes tiene un ordenador?","¿Qué seguridad hay que tener antes de montar?","¿Cuándo se entrega la tarea práctica?","¿Cómo se evalúa el curso?","¿Cuál es la capital de Francia?"] }
+  };
+  var currentCourse = "muse";
   var SUGGESTIONS = [
-    "¿Qué es un sistema operativo?",
-    "¿Cómo debe ser una contraseña segura?",
-    "¿Para qué sirve una copia de seguridad?",
+    "¿Qué es Muse?",
+    "¿Para qué sirve la barra izquierda?",
+    "¿Cuál es la fórmula para pedir bien?",
+    "¿Cómo se puntúa la práctica final?",
     "¿Cuál es la capital de Francia?"
   ];
 
@@ -482,12 +565,30 @@
   });
 
   var chipsBox = document.getElementById("chips");
-  SUGGESTIONS.forEach(function(q){
-    var b = el("button", "chip", q);
-    b.type = "button";
-    b.addEventListener("click", function(){ ask(q); });
-    chipsBox.appendChild(b);
-  });
+  function renderChips(list){
+    chipsBox.innerHTML = "";
+    list.forEach(function(q){
+      var b = el("button", "chip", q);
+      b.type = "button";
+      b.addEventListener("click", function(){ ask(q); });
+      chipsBox.appendChild(b);
+    });
+  }
+  renderChips(SUGGESTIONS);
+
+  function loadCourse(key, announce){
+    currentCourse = key;
+    var c = COURSES[key];
+    document.getElementById("course-muse").setAttribute("aria-pressed", key === "muse" ? "true" : "false");
+    document.getElementById("course-montaje").setAttribute("aria-pressed", key === "montaje" ? "true" : "false");
+    document.getElementById("course-name").value = c.name;
+    document.getElementById("temario").value = c.temario;
+    renderChips(c.suggestions);
+    activate(c.name, c.temario, false);
+    if(announce) botSay("Curso cambiado a «" + c.name + "». A partir de ahora respondo solo con el temario de este curso, citando el fragmento.");
+  }
+  document.getElementById("course-muse").addEventListener("click", function(){ loadCourse("muse", true); });
+  document.getElementById("course-montaje").addEventListener("click", function(){ loadCourse("montaje", true); });
 
   function activate(name, raw, announce){
     var n = buildIndex(raw);
@@ -511,9 +612,7 @@
   }
 
   document.getElementById("load-example").addEventListener("click", function(){
-    document.getElementById("course-name").value = EXAMPLE_NAME;
-    document.getElementById("temario").value = EXAMPLE;
-    activate(EXAMPLE_NAME, EXAMPLE, true);
+    loadCourse(currentCourse, true);
   });
   document.getElementById("index-btn").addEventListener("click", function(){
     activate(document.getElementById("course-name").value.trim(),
@@ -565,7 +664,10 @@
     activate(window.__TEMARIO__.name, window.__TEMARIO__.temario, false);
     botSay("Hola. Soy el asistente de dudas de «" + courseName + "». Pregúntame y te responderé solo desde el temario.");
   } else {
-    botSay("Hola, Luis. Carga el temario en el panel del tutor —o pulsa «Cargar ejemplo» para probarlo ya— y hazme una pregunta. Respondo solo con lo que ponga en el temario; la última pregunta de ejemplo sirve para comprobar que rechazo lo que no está.");
+    document.getElementById("course-name").value = EXAMPLE_NAME;
+    document.getElementById("temario").value = EXAMPLE;
+    activate(EXAMPLE_NAME, EXAMPLE, false);
+    botSay("Hola. Ya tengo cargados los temarios de tus dos cursos de Classroom. Ahora está activo «" + courseName + "»; cambia de curso con los botones de arriba. Respondo solo con lo que ponga en el temario elegido, citando el fragmento, y rechazo lo que no esté.");
   }
 })();
 </script>
